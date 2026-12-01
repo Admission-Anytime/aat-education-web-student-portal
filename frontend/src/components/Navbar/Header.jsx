@@ -746,7 +746,7 @@ const Header = () => {
                     <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                         <span className="text-amber-200 font-medium text-[11px]">
-                            Header Top Bar: Backend Offline — Auto-reconnecting...
+                            Syncing live announcements...
                         </span>
                     </div>
                     <button
