@@ -117,9 +117,8 @@ const SchoolWebsite = () => {
                                 />
                             </div>
 
-                            <h3 className="text-white font-bold text-[16px] sm:text-[17.5px] leading-snug mt-3 tracking-tight max-w-[280px]">
-                                Aayush Institute of <br className="hidden sm:inline" />
-                                Professional Studies
+                            <h3 className="text-white font-bold text-[13.5px] sm:text-[16px] lg:text-[17px] leading-snug mt-3 tracking-tight whitespace-nowrap">
+                                Aayush Institute of Professional Studies
                             </h3>
 
                             {/* Crisp Tagline */}
