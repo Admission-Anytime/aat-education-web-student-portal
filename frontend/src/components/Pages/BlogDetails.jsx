@@ -87,7 +87,7 @@ const getTagTheme = (tag = '') => {
 const resolveImageUrl = (img) => {
   if (!img) return '/corporate_ai.jpg';
   if (img.startsWith('http') || img.startsWith('data:')) return img;
-  const backend = import.meta.env.VITE_BACKEND_URL || 'https://aayushinstitute.onrender.com';
+  const backend = import.meta.env.VITE_BACKEND_URL || 'https://aayushinstitute.com';
   if (img.startsWith('/Uploads/') || img.startsWith('/uploads/')) return `${backend}${img}`;
   if (img.startsWith('Uploads/') || img.startsWith('uploads/')) return `${backend}/${img}`;
   if (img.startsWith('/')) return img;

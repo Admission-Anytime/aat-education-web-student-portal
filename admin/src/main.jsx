@@ -13,7 +13,7 @@ const isLocal = typeof window !== 'undefined' &&
 
 const BACKEND_URL = isLocal 
   ? 'http://localhost:4001' 
-  : (import.meta.env.VITE_BACKEND_URL || 'https://aayushinstitute.onrender.com');
+  : (import.meta.env.VITE_BACKEND_URL || 'https://aayushinstitute.com');
 
 axios.defaults.baseURL = BACKEND_URL;
 
