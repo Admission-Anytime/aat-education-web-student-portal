@@ -31,134 +31,134 @@ jobs:
         run: |
           set -e
 
+          # Validate and clean SSH settings
+          SERVER_HOST="$(printf '%s' "$SERVER_HOST" | tr -d '[:space:]')"
+          SERVER_USER="$(printf '%s' "$SERVER_USER" | tr -d '[:space:]')"
+          SERVER_PORT="$(printf '%s' "$SERVER_PORT" | tr -d '[:space:]')"
+
+          if [[ -z "$SERVER_HOST" || ! "$SERVER_HOST" =~ ^[A-Za-z0-9.-]+$ ]]; then
+            echo "ERROR: SERVER_HOST is invalid. Enter only the VPS IP address or hostname."
+            exit 1
+          fi
+
+          if [[ -z "$SERVER_USER" || ! "$SERVER_USER" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "ERROR: SERVER_USER is invalid."
+            exit 1
+          fi
+
+          if [[ -z "$SERVER_PORT" || ! "$SERVER_PORT" =~ ^[0-9]+$ ]]; then
+            echo "ERROR: SERVER_PORT must contain only digits."
+            exit 1
+          fi
+
+          if [[ -z "$SSH_PRIVATE_KEY" ]]; then
+            echo "ERROR: SSH_PRIVATE_KEY is empty."
+            exit 1
+          fi
+
+          if [[ -z "$SERVER_KNOWN_HOSTS" ]]; then
+            echo "ERROR: SERVER_KNOWN_HOSTS is empty."
+            exit 1
+          fi
+
+          echo "SSH configuration validated."
+          echo "Connecting to VPS..."
+
           # Configure SSH
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
-          printf '%s\\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-          printf '%s\\n' "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-          # Connect to VPS
-          ssh -i ~/.ssh/deploy_key \\
-            -p "$SERVER_PORT" \\
-            -o StrictHostKeyChecking=yes \\
+          # Connect and deploy on Ubuntu VPS
+          ssh -i ~/.ssh/deploy_key \
+            -p "$SERVER_PORT" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
             "$SERVER_USER@$SERVER_HOST" 'bash -s' <<'REMOTE'
 
           set -e
 
-          # =====================================
-          # Deployment Directories
-          # =====================================
-
+          # Deployment directories
           REPO="/var/www/html/aat-deploy/aat-education-web-student-portal"
-
           FRONTEND="/var/www/html/aayushinstitute.com"
           ADMIN="/var/www/html/admin.aayushinstitute.com"
           BACKEND="/var/www/html/backendapi.aayushinstitute.com"
 
-          echo "====================================="
-          echo "Starting Production Deployment"
-          echo "====================================="
+          echo "Starting production deployment..."
 
-          # =====================================
-          # Update Git Repository
-          # =====================================
-
-          echo "Updating source code..."
+          # Update deployment repository
+          if [ ! -d "$REPO/.git" ]; then
+            echo "ERROR: Git deployment repository not found: $REPO"
+            exit 1
+          fi
 
           cd "$REPO"
           git fetch origin main
           git reset --hard origin/main
 
-          # =====================================
-          # Build Frontend
-          # =====================================
-
-          echo "Building Frontend..."
-
+          # Build frontend
+          echo "Building frontend..."
           cd "$REPO/frontend"
           npm ci --no-audit --no-fund
           npm run build
 
-          test -d dist || {
-            echo "Frontend build failed: dist directory not found!"
+          if [ ! -d dist ]; then
+            echo "ERROR: Frontend dist directory not found."
             exit 1
-          }
+          fi
 
-          # =====================================
-          # Build Admin
-          # =====================================
-
-          echo "Building Admin..."
-
+          # Build admin
+          echo "Building admin..."
           cd "$REPO/admin"
           npm ci --no-audit --no-fund
           npm run build
 
-          test -d dist || {
-            echo "Admin build failed: dist directory not found!"
+          if [ ! -d dist ]; then
+            echo "ERROR: Admin dist directory not found."
             exit 1
-          }
+          fi
 
-          # =====================================
-          # Deploy Frontend
-          # =====================================
-
-          echo "Deploying Frontend..."
-
+          # Deploy frontend
+          echo "Deploying frontend..."
           mkdir -p "$FRONTEND"
           rsync -av "$REPO/frontend/dist/" "$FRONTEND/"
 
-          echo "Frontend deployment completed!"
-
-          # =====================================
-          # Deploy Admin
-          # =====================================
-
-          echo "Deploying Admin..."
-
+          # Deploy admin
+          echo "Deploying admin..."
           mkdir -p "$ADMIN"
           rsync -av "$REPO/admin/dist/" "$ADMIN/"
 
-          echo "Admin deployment completed!"
-
-          # =====================================
-          # Deploy Backend API
-          # =====================================
-
-          echo "Deploying Backend API..."
-
+          # Deploy backend source
+          echo "Deploying backend API..."
           mkdir -p "$BACKEND"
 
-          rsync -av \\
-            --exclude='.env' \\
-            --exclude='.git/' \\
-            --exclude='node_modules/' \\
-            --exclude='uploads/' \\
-            --exclude='Uploads/' \\
-            --exclude='logs/' \\
-            --exclude='sessions/' \\
-            --exclude='auth_info_baileys/' \\
+          rsync -av \
+            --exclude='.env' \
+            --exclude='.git/' \
+            --exclude='node_modules/' \
+            --exclude='uploads/' \
+            --exclude='Uploads/' \
+            --exclude='logs/' \
+            --exclude='sessions/' \
+            --exclude='auth_info_baileys/' \
             "$REPO/Backend/" "$BACKEND/"
 
-          echo "Backend files copied successfully!"
-
-          # =====================================
-          # Install Backend Dependencies
-          # =====================================
-
+          # Install backend production dependencies
           cd "$BACKEND"
 
           if [ ! -f package.json ]; then
-            echo "Backend package.json not found!"
+            echo "ERROR: Backend package.json not found."
             exit 1
           fi
 
           if [ ! -f server.js ]; then
-            echo "Backend server.js entry file not found!"
+            echo "ERROR: Backend server.js entry file not found."
             exit 1
           fi
 
@@ -168,34 +168,27 @@ jobs:
             npm install --omit=dev --no-audit --no-fund
           fi
 
-          # =====================================
-          # Start / Restart Backend using PM2
-          # =====================================
-
-          echo "Starting or restarting Backend API..."
-
-          # The Nginx reverse proxy forwards requests to port 4001.
+          # Start or restart backend with PM2
+          echo "Starting or restarting backend API..."
           export NODE_ENV=production
           export PORT=4001
 
           if pm2 describe aayush-backend >/dev/null 2>&1; then
             pm2 restart aayush-backend --update-env
           else
-            pm2 start "$BACKEND/server.js" \\
-              --name aayush-backend \\
+            pm2 start "$BACKEND/server.js" \
+              --name aayush-backend \
               --cwd "$BACKEND"
           fi
 
           pm2 save
-
-          # Confirm the PM2 process is online
           pm2 describe aayush-backend
 
           echo "====================================="
-          echo "Production Deployment Successful!"
-          echo "Frontend: Deployed"
-          echo "Admin: Deployed"
-          echo "Backend: Deployed on port 4001"
+          echo "Production deployment completed."
+          echo "Frontend: deployed"
+          echo "Admin: deployed"
+          echo "Backend: deployed (port 4001)"
           echo "====================================="
 
           REMOTE
