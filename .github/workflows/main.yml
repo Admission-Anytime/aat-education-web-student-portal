@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy Frontend and Admin
+    name: Deploy Frontend, Admin and Backend
     runs-on: ubuntu-latest
 
     steps:
@@ -32,6 +32,7 @@ jobs:
         run: |
           set -e
 
+          # Configure SSH
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
@@ -41,6 +42,7 @@ jobs:
           printf '%s\n' "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+          # Connect to VPS
           ssh -i ~/.ssh/deploy_key \
             -p "$SERVER_PORT" \
             -o StrictHostKeyChecking=yes \
@@ -48,22 +50,35 @@ jobs:
 
           set -e
 
-          # Deployment repository
+          # =====================================
+          # Deployment Directories
+          # =====================================
+
           REPO="/var/www/html/aat-deploy/aat-education-web-student-portal"
 
-          # Production directories
           FRONTEND="/var/www/html/aayushinstitute.com"
           ADMIN="/var/www/html/admin.aayushinstitute.com"
+          BACKEND="/var/www/html/backendapi.aayushinstitute.com"
 
-          echo "Starting production deployment..."
+          echo "====================================="
+          echo "Starting Production Deployment"
+          echo "====================================="
 
-          # Update source code
+          # =====================================
+          # Update Git Repository
+          # =====================================
+
+          echo "Updating source code..."
+
           cd "$REPO"
 
           git fetch origin main
           git reset --hard origin/main
 
+          # =====================================
           # Build Frontend
+          # =====================================
+
           echo "Building Frontend..."
 
           cd "$REPO/frontend"
@@ -72,17 +87,14 @@ jobs:
           npm run build
 
           test -d dist || {
-            echo "Frontend dist directory not found!"
+            echo "Frontend build failed!"
             exit 1
           }
 
-          # Deploy Frontend
-          echo "Deploying Frontend..."
-
-          rsync -av \
-            "$REPO/frontend/dist/" "$FRONTEND/"
-
+          # =====================================
           # Build Admin
+          # =====================================
+
           echo "Building Admin..."
 
           cd "$REPO/admin"
@@ -91,16 +103,101 @@ jobs:
           npm run build
 
           test -d dist || {
-            echo "Admin dist directory not found!"
+            echo "Admin build failed!"
             exit 1
           }
 
+          # =====================================
+          # Deploy Frontend
+          # =====================================
+
+          echo "Deploying Frontend..."
+
+          mkdir -p "$FRONTEND"
+
+          rsync -av \
+            "$REPO/frontend/dist/" "$FRONTEND/"
+
+          echo "Frontend deployment completed!"
+
+          # =====================================
           # Deploy Admin
+          # =====================================
+
           echo "Deploying Admin..."
+
+          mkdir -p "$ADMIN"
 
           rsync -av \
             "$REPO/admin/dist/" "$ADMIN/"
 
-          echo "Frontend and Admin deployment completed!"
+          echo "Admin deployment completed!"
+
+          # =====================================
+          # Deploy Backend API
+          # =====================================
+
+          echo "Deploying Backend API..."
+
+          mkdir -p "$BACKEND"
+
+          rsync -av \
+            --exclude='.env' \
+            --exclude='.git/' \
+            --exclude='node_modules/' \
+            --exclude='uploads/' \
+            --exclude='logs/' \
+            --exclude='sessions/' \
+            --exclude='auth_info_baileys/' \
+            "$REPO/Backend/" "$BACKEND/"
+
+          echo "Backend files copied successfully!"
+
+          # =====================================
+          # Install Backend Dependencies
+          # =====================================
+
+          cd "$BACKEND"
+
+          if [ -f package-lock.json ]; then
+            npm ci --omit=dev --no-audit --no-fund
+          elif [ -f package.json ]; then
+            npm install --omit=dev --no-audit --no-fund
+          else
+            echo "Backend package.json not found!"
+            exit 1
+          fi
+
+          # =====================================
+          # Restart Backend using PM2
+          # =====================================
+
+          echo "Restarting Backend API..."
+
+          if pm2 describe aayush-backend >/dev/null 2>&1; then
+
+            pm2 restart aayush-backend --update-env
+
+          else
+
+            # Change server.js if your actual
+            # backend entry file is different.
+
+            pm2 start server.js --name aayush-backend
+
+          fi
+
+          pm2 save
+
+          # =====================================
+          # Deployment Completed
+          # =====================================
+
+          echo "====================================="
+          echo "Production Deployment Successful!"
+          echo "Frontend: Deployed"
+          echo "Admin: Deployed"
+          echo "Backend: Deployed"
+          echo "====================================="
 
           REMOTE
