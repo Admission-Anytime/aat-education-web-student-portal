@@ -9,7 +9,7 @@ import {
     STORAGE_KEY_CUSTOM_COURSES 
 } from '../data/coursesData';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://backendapi.aayushinstitute.com/api';
 
 
 // Helper for standard JSON fetch requests
@@ -500,7 +500,7 @@ export const enquiryApi = {
 };
 
 // ERP Admin Admission API (Directly communicates with the ERP Backend)
-export const ERP_BASE_URL = import.meta.env.VITE_ERP_API_BASE_URL || 'http://localhost:4001';
+export const ERP_BASE_URL = import.meta.env.VITE_ERP_API_BASE_URL || 'https://backendapi.aayushinstitute.com';
 
 export const admissionApi = {
     /**

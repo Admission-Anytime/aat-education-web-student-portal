@@ -893,9 +893,6 @@ const Header = () => {
                                                                                                 </span>
                                                                                             )}
                                                                                         </div>
-                                                                                        <p className="text-[9.5px] text-slate-400 group-hover/card:text-slate-500 truncate mt-0.5 leading-none">
-                                                                                            {course.sub}
-                                                                                        </p>
                                                                                     </div>
                                                                                 </NavLink>
                                                                             );

@@ -38,6 +38,8 @@ import siteSettingsRoutes from "./routes/siteSettingsRoutes.js";
 import Admin from "./models/AdminLogin.js"; // <-- important!3
 import bcrypt from "bcryptjs"; // <-- important!3
 import AdminLogin from "./routes/AdminLogin.js"; // <-- important!3
+import swaggerUi from "swagger-ui-express";
+import { swaggerDocument } from "./swagger.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -148,6 +150,19 @@ app.use("/api/institute", instituteRoutes);
 app.get("/", (req, res) => {
   res.send("CORS is working fine!");
 });
+
+// Swagger OpenAPI Docs
+app.get("/api-docs.json", (req, res) => {
+  res.json(swaggerDocument);
+});
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, {
+    explorer: true,
+    customSiteTitle: "Aayush Institute API Docs",
+  })
+);
 
 app.use(cookieParser()); //extract token cereated in cookies while creaating a blog by Blog.create(blogData) 
 

@@ -8,7 +8,7 @@ import { BrowserRouter } from 'react-router-dom'
 const isLocal = typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || 'https://aayushinstitute.onrender.com').replace(/\/+$/, '');
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || 'https://backendapi.aayushinstitute.com').replace(/\/+$/, '');
 
 if (typeof window !== 'undefined' && !isLocal) {
   const originalFetch = window.fetch.bind(window);
