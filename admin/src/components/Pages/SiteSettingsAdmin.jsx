@@ -133,7 +133,7 @@ export default function SiteSettingsAdmin() {
     }
     if (coverImage.startsWith("/Uploads/") || coverImage.startsWith("Uploads/")) {
       const cleanPath = coverImage.startsWith("/") ? coverImage : `/${coverImage}`;
-      const backendBase = import.meta.env.VITE_BACKEND_URL || "https://aayushinstitute.com";
+      const backendBase = import.meta.env.VITE_BACKEND_URL || "https://backendapi.aayushinstitute.com";
       return `${backendBase}${cleanPath}`;
     }
     return coverImage.startsWith("/") ? coverImage : `/${coverImage}`;
@@ -2334,7 +2334,7 @@ export default function SiteSettingsAdmin() {
                     <img
                       src={
                         settings.modalWhatsAppEnquiry?.qrImage?.startsWith("/Uploads/")
-                          ? `${import.meta.env.VITE_BACKEND_URL || "https://aayushinstitute.com"}${settings.modalWhatsAppEnquiry?.qrImage}`
+                          ? `${import.meta.env.VITE_BACKEND_URL || "https://backendapi.aayushinstitute.com"}${settings.modalWhatsAppEnquiry?.qrImage}`
                           : (settings.modalWhatsAppEnquiry?.qrImage || "/whatsapp_qr.png")
                       }
                       alt="WhatsApp QR Code Preview"

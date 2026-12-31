@@ -1,4 +1,4 @@
-export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://aayushinstitute.com';
+export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://backendapi.aayushinstitute.com';
 
 export const getUploadUrl = (filename) => {
   if (!filename) return '';

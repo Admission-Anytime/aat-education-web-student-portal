@@ -60,7 +60,7 @@ export default function AdminLogin() {
         throw new Error("Please enter both email address and password");
       }
 
-      const backendBase = import.meta.env.VITE_BACKEND_URL || "https://aayushinstitute.com";
+      const backendBase = import.meta.env.VITE_BACKEND_URL || "https://backendapi.aayushinstitute.com";
       const targetUrl = `${backendBase}/api/auth/login`;
 
       const res = await fetch(targetUrl, {

@@ -220,7 +220,7 @@ export default function CoursesAdmin({
           (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
         const fallbackUrl = isLocal 
           ? "http://localhost:4001/api/courses" 
-          : `${import.meta.env.VITE_BACKEND_URL || "https://aayushinstitute.com"}/api/courses`;
+          : `${import.meta.env.VITE_BACKEND_URL || "https://backendapi.aayushinstitute.com"}/api/courses`;
         try {
           const fbRes = await axios.get(fallbackUrl);
           list = Array.isArray(fbRes?.data) ? fbRes.data : fbRes?.data?.data || [];

@@ -73,7 +73,7 @@ export const swaggerDocument = {
       "Complete REST API documentation for Aayush Institute Frontend, Admin Panel, Student/Staff Auth, Courses, Inquiries, CMS, and Media Uploads.",
   },
   servers: [
-    { url: "https://aayushinstitute.com", description: "Production (Hostinger VPS)" },
+    { url: "https://backendapi.aayushinstitute.com", description: "Production (Hostinger VPS)" },
     { url: "http://localhost:4001", description: "Local Development" },
   ],
   components: {
