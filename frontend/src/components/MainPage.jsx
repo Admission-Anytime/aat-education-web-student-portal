@@ -615,7 +615,9 @@ export default function MainPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          name: counsellingForm.name,
           studentName: counsellingForm.name,
+          phone: counsellingForm.mobile,
           mobileNumber: counsellingForm.mobile,
           course: counsellingForm.course,
           message: counsellingForm.message,
@@ -640,7 +642,9 @@ export default function MainPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          name: modalForm.name,
           studentName: modalForm.name,
+          phone: modalForm.mobile,
           mobileNumber: modalForm.mobile,
           course: modalForm.course,
           message: modalForm.message,
@@ -1926,7 +1930,7 @@ export default function MainPage() {
           onClick={() => setSelectedBlogModal(null)}
         >
           <div
-            className="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
+            className="relative w-full sm:w-[95vw] lg:w-[92vw] xl:w-[90vw] max-w-[1440px] max-h-[92vh] bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-slate-100 bg-slate-50/80 backdrop-blur-md flex items-center justify-between shrink-0">

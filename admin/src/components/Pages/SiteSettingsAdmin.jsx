@@ -226,6 +226,14 @@ export default function SiteSettingsAdmin() {
     },
     heroSection: { ...DEFAULT_HERO },
     modalWhatsAppEnquiry: { ...DEFAULT_MODAL_ENQUIRY },
+    megaMenuHeader: {
+      badgePrefix: "Total",
+      badgeSuffix: "Certified Courses",
+      subtitle: "Industry-recognized curricula with 100% placement support",
+      ctaText: "View Full Catalog",
+      bgColor: "linear-gradient(90deg, #002b6b 0%, #004ea8 55%, #0284c7 100%)",
+      textColor: "#ffffff",
+    },
   });
 
   const [heroUploading, setHeroUploading] = useState(false);
@@ -2589,6 +2597,137 @@ export default function SiteSettingsAdmin() {
                 placeholder="100% Placement Support"
                 className="w-full px-3 py-1.5 text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-lg text-slate-800 font-semibold outline-none"
               />
+            </div>
+          </div>
+
+          {/* Courses Mega-Menu Top Bar Editor */}
+          <div className="pt-5 mt-5 border-t border-slate-200 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-bold text-slate-800">Courses Dropdown Top Section (Mega-Menu Header)</h4>
+                <p className="text-[11px] text-slate-500">Edit the top banner text and background color inside the Courses mega-menu.</p>
+              </div>
+            </div>
+
+            {/* Live Preview */}
+            <div
+              className="px-4 py-2.5 rounded-xl flex items-center justify-between text-xs shadow-xs"
+              style={{
+                background: settings.megaMenuHeader?.bgColor || "linear-gradient(90deg, #002b6b 0%, #004ea8 55%, #0284c7 100%)",
+                color: settings.megaMenuHeader?.textColor || "#ffffff",
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 border border-white/25">
+                  ✨ {settings.megaMenuHeader?.badgePrefix || "Total"} 45 {settings.megaMenuHeader?.badgeSuffix || "Certified Courses"}
+                </span>
+                <span className="opacity-90 hidden sm:inline">
+                  {settings.megaMenuHeader?.subtitle || "Industry-recognized curricula with 100% placement support"}
+                </span>
+              </div>
+              <span className="font-bold text-amber-300">
+                {settings.megaMenuHeader?.ctaText || "View Full Catalog"} &gt;
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Badge Prefix</label>
+                <input
+                  type="text"
+                  value={settings.megaMenuHeader?.badgePrefix ?? "Total"}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      megaMenuHeader: { ...(prev.megaMenuHeader || {}), badgePrefix: e.target.value },
+                    }))
+                  }
+                  className="w-full px-3 py-1.5 text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-lg text-slate-800 font-semibold outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Badge Suffix</label>
+                <input
+                  type="text"
+                  value={settings.megaMenuHeader?.badgeSuffix ?? "Certified Courses"}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      megaMenuHeader: { ...(prev.megaMenuHeader || {}), badgeSuffix: e.target.value },
+                    }))
+                  }
+                  className="w-full px-3 py-1.5 text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-lg text-slate-800 font-semibold outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Right CTA Text</label>
+                <input
+                  type="text"
+                  value={settings.megaMenuHeader?.ctaText ?? "View Full Catalog"}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      megaMenuHeader: { ...(prev.megaMenuHeader || {}), ctaText: e.target.value },
+                    }))
+                  }
+                  className="w-full px-3 py-1.5 text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-lg text-slate-800 font-semibold outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Background Color / Gradient</label>
+                <input
+                  type="text"
+                  value={settings.megaMenuHeader?.bgColor ?? "linear-gradient(90deg, #002b6b 0%, #004ea8 55%, #0284c7 100%)"}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      megaMenuHeader: { ...(prev.megaMenuHeader || {}), bgColor: e.target.value },
+                    }))
+                  }
+                  placeholder="#002b6b or linear-gradient(...)"
+                  className="w-full px-3 py-1.5 text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-lg text-slate-800 font-mono outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Center Subtitle Text</label>
+              <input
+                type="text"
+                value={settings.megaMenuHeader?.subtitle ?? "Industry-recognized curricula with 100% placement support"}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    megaMenuHeader: { ...(prev.megaMenuHeader || {}), subtitle: e.target.value },
+                  }))
+                }
+                className="w-full px-3 py-1.5 text-xs bg-slate-50 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-lg text-slate-800 font-semibold outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold text-slate-500">Quick Color Presets:</span>
+              {[
+                { label: "Royal Blue", bg: "linear-gradient(90deg, #002b6b 0%, #004ea8 55%, #0284c7 100%)", text: "#ffffff" },
+                { label: "Dark Navy", bg: "linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%)", text: "#ffffff" },
+                { label: "Emerald Teal", bg: "linear-gradient(90deg, #064e3b 0%, #0d9488 100%)", text: "#ffffff" },
+                { label: "Indigo Purple", bg: "linear-gradient(90deg, #312e81 0%, #6d28d9 100%)", text: "#ffffff" },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      megaMenuHeader: { ...(prev.megaMenuHeader || {}), bgColor: preset.bg, textColor: preset.text },
+                    }))
+                  }
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shadow-xs cursor-pointer hover:opacity-90"
+                  style={{ background: preset.bg }}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>

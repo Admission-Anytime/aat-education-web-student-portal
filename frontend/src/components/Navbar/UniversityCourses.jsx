@@ -277,19 +277,22 @@ const UniversityCourses = () => {
         const syncCourses = () => {
             fetchMongoUniversityCourses();
         };
-        const syncAuth = () => {
-            setIsStaffQuickUnlocked(sessionStorage.getItem('aayush_staff_quick_unlocked') === 'true');
-        };
         window.addEventListener('universityCoursesUpdated', syncCourses);
         window.addEventListener('storage', syncCourses);
-        window.addEventListener('authChange', syncAuth);
         return () => {
             clearInterval(interval);
             window.removeEventListener('universityCoursesUpdated', syncCourses);
             window.removeEventListener('storage', syncCourses);
-            window.removeEventListener('authChange', syncAuth);
         };
     }, []);
+
+    const saveCoursesState = (updated) => {
+        setCoursesState(updated);
+        try {
+            localStorage.setItem('aayush_university_courses_custom', JSON.stringify(updated));
+            window.dispatchEvent(new Event('universityCoursesUpdated'));
+        } catch {}
+    };
 
     const handleResetToDefaults = () => {
         if (window.confirm('Reset all university programs back to original catalog defaults?')) {

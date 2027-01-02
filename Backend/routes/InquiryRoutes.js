@@ -78,6 +78,8 @@ router.post(["/submit-form", "/newregistration"], async (req, res) => {
 
     const studentName = (
       data.name ||
+      data.studentName ||
+      data.fullName ||
       (data.firstName ? `${data.firstName} ${data.midName ? data.midName + " " : ""}${data.lastName || ""}`.trim() : "") ||
       (data.studentFirstName ? `${data.studentFirstName} ${data.studentLastName || ""}`.trim() : "") ||
       "Student Candidate"
@@ -99,7 +101,7 @@ router.post(["/submit-form", "/newregistration"], async (req, res) => {
     );
 
     const studentEmail = data.email || data.fatherEmail || "student@aayushinstitute.com";
-    const studentPhone = data.phone || data.mobile || data.fatherPhone || "N/A";
+    const studentPhone = data.phone || data.mobile || data.mobileNumber || data.fatherPhone || "N/A";
 
     const inquiry = new Inquiry({
       name: studentName,
