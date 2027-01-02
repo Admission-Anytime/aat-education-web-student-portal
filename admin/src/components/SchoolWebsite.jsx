@@ -14,31 +14,7 @@ import { GraduationCap, ClipboardCheck, UserCheck } from "lucide-react";
 const SchoolWebsite = () => {
   
 
-   const [footerData, setFooterData] = useState(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  // Static main links
-  const mainLinks = [
-    { text: "About us", href: "#" },
-    { text: "Contact us", href: "#" },
-    { text: "Terms and Conditions", href: "#" },
-    { text: "Blog", href: "#" },
-    { text: "Career", href: "#" },
-    { text: "FAQs", href: "#" },
-  ];
- // Function to handle moving to the next testimonial, wrapping around if needed
-  const handleNext = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % testimonials.length);
-  };
-
-  // Function to handle moving to the previous testimonial, wrapping around if needed
-  const handlePrevious = () => {
-    setCurrentIndex((prevIndex) => (prevIndex - 1 + testimonials.length) % testimonials.length);
-  };
-  
-  // Function to handle jumping to a specific testimonial
-  const handleDotClick = (index) => {
-    setCurrentIndex(index);
-  };
+  const [footerData, setFooterData] = useState(null);
  
   useEffect(() => {
     axios.get("/api/footer")

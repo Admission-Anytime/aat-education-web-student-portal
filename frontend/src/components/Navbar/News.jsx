@@ -672,8 +672,8 @@ const News = () => {
                             All institutional announcements, blogs, and campus notices are served live from MongoDB. The backend server is currently offline. Articles will load automatically within seconds of reconnection.
                         </p>
                         <button
-                            onClick={fetchArticles}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors"
+                            onClick={() => window.dispatchEvent(new Event('newsArticlesUpdated'))}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                         >
                             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                             <span>Reload Articles</span>

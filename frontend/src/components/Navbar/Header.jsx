@@ -158,6 +158,7 @@ const Header = () => {
     const [loginDropdownOpen, setLoginDropdownOpen] = useState(false);
     const [userDropdownOpen, setUserDropdownOpen] = useState(false);
     const [hoveredCourseCat, setHoveredCourseCat] = useState('software');
+    const [activeDesktopMenu, setActiveDesktopMenu] = useState(null);
     const [openMobileCourseCat, setOpenMobileCourseCat] = useState(null);
     const location = useLocation();
 
@@ -318,13 +319,23 @@ const Header = () => {
                 { label: 'Vocational & Professional Education', to: '/UniversityCourses' },
             ];
 
+        const dedupeByLabel = (items) => {
+            const seen = new Set();
+            return items.filter(it => {
+                const key = (it.label || '').trim().toLowerCase();
+                if (!key || seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+        };
+
         const liveCourses = allDbCourses.filter(c => c.programType === 'liveproject' && c.visible !== false && c.status !== 'Draft');
         const liveDropdown = liveCourses.length > 0
-            ? liveCourses.map(c => ({
+            ? dedupeByLabel(liveCourses.map(c => ({
                 label: c.name || c.title,
                 to: '/LiveProject',
                 state: { category: c.categoryId || 'liveproject', courseId: c._id || c.id }
-            }))
+            })))
             : [
                 { label: 'Web & Software Development', to: '/LiveProject', state: { category: 'web' } },
                 { label: 'Mobile App Development', to: '/LiveProject', state: { category: 'mobile' } },
@@ -355,6 +366,18 @@ const Header = () => {
             { label: 'Corporate Course', to: '/CorporateTraining', dropdown: corpDropdown },
             { label: 'University Course', to: '/UniversityCourses', dropdown: univDropdown },
             { label: 'Live Project', to: '/LiveProject', dropdown: liveDropdown },
+            {
+                label: 'Free Test Series',
+                to: '#',
+                dropdown: [
+                    { label: 'Free Online Tests', to: '#' },
+                    { label: 'Mock Tests', to: '#' },
+                    { label: 'Subject-wise Tests', to: '#' },
+                    { label: 'Practice Tests', to: '#' },
+                    { label: 'Previous Year Papers', to: '#' },
+                    { label: 'Test Results & Performance', to: '#' },
+                ]
+            },
             {
                 label: 'Placement',
                 to: '/Placement',
@@ -783,10 +806,17 @@ const Header = () => {
                     <nav className="hidden xl:flex items-center gap-1 xl:gap-1.5">
                         {dynamicNavItems.map((item) => {
                             const active = isRouteActive(item.to);
+                            const isMenuOpen = activeDesktopMenu === item.label;
                             return (
-                                <div key={item.label} className="relative group py-1">
+                                <div
+                                    key={item.label}
+                                    className="relative py-1"
+                                    onMouseEnter={() => setActiveDesktopMenu(item.label)}
+                                    onMouseLeave={() => setActiveDesktopMenu(null)}
+                                >
                                     <NavLink
                                         to={item.to}
+                                        onClick={() => setActiveDesktopMenu(null)}
                                         className={`flex items-center gap-1 font-semibold text-[11px] xl:text-[11.5px] px-2 xl:px-2.5 py-1.5 rounded-md transition-all whitespace-nowrap cursor-pointer ${
                                             active
                                                 ? 'text-[#0055ff] font-bold bg-blue-50/70 shadow-xs'
@@ -800,7 +830,7 @@ const Header = () => {
                                             )}
                                         </span>
                                         <ChevronDown
-                                            className={`w-3 h-3 transition-transform duration-200 group-hover:rotate-180 ${
+                                            className={`w-3 h-3 transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''} ${
                                                 active ? 'text-[#0055ff]' : 'text-[#004b93]'
                                             }`}
                                         />
@@ -808,30 +838,41 @@ const Header = () => {
 
                                     {/* Desktop Dropdowns */}
                                     {item.label === 'Courses' ? (
-                                        <div className="hidden group-hover:block absolute top-full -left-16 xl:-left-36 2xl:-left-20 pt-2 z-50">
+                                        <div className={`${isMenuOpen ? 'block' : 'hidden'} absolute top-full -left-16 xl:-left-36 2xl:-left-20 pt-2 z-50`}>
                                             <div className="w-[920px] xl:w-[980px] 2xl:w-[1040px] max-w-[calc(100vw-36px)] max-h-[85vh] flex flex-col bg-white rounded-2xl shadow-[0_24px_60px_-12px_rgba(0,35,90,0.22),0_0_0_1px_rgba(0,35,90,0.08)] border border-slate-100 overflow-hidden animate-in fade-in-50 duration-150">
-                                                {/* 1. Header Bar */}
-                                                <div className="px-5 py-2.5 bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-white border-b border-slate-100 flex items-center justify-between shrink-0">
-                                                    <div className="flex items-center gap-2.5">
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0055ff] text-white shadow-xs">
-                                                            <Sparkles className="w-3 h-3 text-amber-300" />
-                                                            Total {totalCertifiedCourses} Certified Courses
-                                                        </span>
-                                                        <span className="text-[12px] font-medium text-slate-600 hidden md:inline">
-                                                            Industry-recognized curricula with 100% placement support
-                                                        </span>
-                                                    </div>
-                                                    <NavLink
-                                                        to="/Courses"
-                                                        className="text-xs font-bold text-[#0055ff] hover:text-[#003cb3] flex items-center gap-1 group/all transition-colors"
-                                                    >
-                                                        <span>View Full Catalog</span>
-                                                        <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover/all:translate-x-0.5" />
-                                                    </NavLink>
-                                                </div>
+                                                {/* 1. Header Bar (Admin-editable + Rich Gradient Background) */}
+                                                {(() => {
+                                                    const mm = siteSettings?.megaMenuHeader || {};
+                                                    const bg = mm.bgColor || 'linear-gradient(90deg, #002b6b 0%, #004ea8 55%, #0284c7 100%)';
+                                                    const txtColor = mm.textColor || '#ffffff';
+                                                    return (
+                                                        <div
+                                                            className="px-5 py-2.5 border-b border-blue-900/20 flex items-center justify-between shrink-0"
+                                                            style={{ background: bg, color: txtColor }}
+                                                        >
+                                                            <div className="flex items-center gap-2.5">
+                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-white border border-white/25 shadow-xs backdrop-blur-xs">
+                                                                    <Sparkles className="w-3 h-3 text-amber-300" />
+                                                                    {mm.badgePrefix || 'Total'} {totalCertifiedCourses} {mm.badgeSuffix || 'Certified Courses'}
+                                                                </span>
+                                                                <span className="text-[12px] font-medium hidden md:inline opacity-90">
+                                                                    {mm.subtitle || 'Industry-recognized curricula with 100% placement support'}
+                                                                </span>
+                                                            </div>
+                                                            <NavLink
+                                                                to="/Courses"
+                                                                onClick={() => setActiveDesktopMenu(null)}
+                                                                className="text-xs font-bold text-amber-300 hover:text-white flex items-center gap-1 group/all transition-colors"
+                                                            >
+                                                                <span>{mm.ctaText || 'View Full Catalog'}</span>
+                                                                <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover/all:translate-x-0.5" />
+                                                            </NavLink>
+                                                        </div>
+                                                    );
+                                                })()}
 
-                                                {/* 2. 4-Column Grid displaying all 22 Cards simultaneously */}
-                                                <div className="p-3.5 xl:p-4 grid grid-cols-4 gap-2.5 xl:gap-3.5 bg-white overflow-y-auto flex-1 scrollbar-thin">
+                                                {/* 2. 4-Column Grid displaying all Courses simultaneously */}
+                                                <div className="p-3.5 xl:p-4 grid grid-cols-4 gap-2.5 xl:gap-3.5 bg-gradient-to-b from-[#dbeafe] via-[#eff6ff] to-white overflow-y-auto flex-1 scrollbar-thin">
                                                     {megaMenuColumns.map((col) => (
                                                         <div key={col.colId} className="flex flex-col gap-3.5">
                                                             {col.sections.map((sec) => (
@@ -859,6 +900,7 @@ const Header = () => {
                                                                                     key={course.id || course.name}
                                                                                     to={course.to}
                                                                                     state={course.state}
+                                                                                    onClick={() => setActiveDesktopMenu(null)}
                                                                                     className={`group/card flex items-center gap-2 p-1.5 px-2 rounded-xl border transition-all duration-150 cursor-pointer ${
                                                                                         isCourseActive
                                                                                             ? 'bg-blue-50/90 border-[#0055ff]/40 shadow-xs'
@@ -933,20 +975,26 @@ const Header = () => {
                                             </div>
                                         </div>
                                     ) : (
-                                        /* Desktop Dropdowns - compact vertical list matching Corporate Course & others */
-                                        <div className="hidden group-hover:block absolute top-full left-0 bg-white rounded-lg shadow-xl border border-gray-100 min-w-[230px] py-1.5 transition-all duration-150 z-50">
-                                            {item.dropdown.map((sub) => {
+                                        /* Desktop Dropdowns - 2 columns when > 6 items, centered to prevent small-laptop overflow */
+                                        <div className={`${isMenuOpen ? 'block' : 'hidden'} absolute top-full bg-white rounded-xl shadow-xl border border-gray-100 transition-all duration-150 z-50 max-h-[75vh] overflow-y-auto ${
+                                            item.dropdown.length > 6
+                                                ? 'left-1/2 -translate-x-1/2 w-[min(440px,calc(100vw-2rem))] p-2 grid grid-cols-1 sm:grid-cols-2 gap-1'
+                                                : 'left-0 min-w-[230px] max-w-[calc(100vw-2rem)] py-1.5'
+                                        }`}>
+                                            {item.dropdown.map((sub, sIdx) => {
                                                 const isSubActive = active && sub.state?.category && location.state?.category === sub.state?.category;
                                                 return (
                                                     <NavLink
-                                                        key={sub.label}
+                                                        key={`${sub.label}-${sIdx}`}
                                                         to={sub.to}
                                                         state={sub.state}
-                                                        className={`block px-4 py-2 text-xs font-medium transition-colors ${
+                                                        onClick={() => setActiveDesktopMenu(null)}
+                                                        className={`block px-3.5 py-2 text-xs font-medium rounded-lg transition-colors truncate ${
                                                             isSubActive
                                                                 ? 'bg-blue-50 text-[#0055ff] font-bold border-l-2 border-[#0055ff]'
                                                                 : 'text-gray-700 hover:bg-blue-50 hover:text-[#004b93]'
                                                         }`}
+                                                        title={sub.label}
                                                     >
                                                         {sub.label}
                                                     </NavLink>
@@ -969,7 +1017,7 @@ const Header = () => {
                                 }`}
                             >
                                 <span className="relative inline-block pb-0.5">
-                                    News &amp; Updates
+                                    News
                                     {isRouteActive('news') && (
                                         <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0055ff] rounded-full shadow-xs" />
                                     )}
@@ -1299,7 +1347,7 @@ const Header = () => {
                                                 : 'text-[#003366] hover:text-[#0055ff]'
                                         }`}
                                     >
-                                        <span>News &amp; Updates</span>
+                                        <span>News</span>
                                         <ChevronRight className="w-4 h-4 text-slate-400" />
                                     </NavLink>
                                 </div>

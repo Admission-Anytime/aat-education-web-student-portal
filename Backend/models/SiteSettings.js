@@ -24,6 +24,15 @@ const SiteSettingsSchema = new Schema(
       phone: { type: String, default: "+91-9311050670" },
       email: { type: String, default: "info@aayushinstitute.com" },
     },
+    // Courses Mega-Menu Top Bar Configuration
+    megaMenuHeader: {
+      badgePrefix: { type: String, default: "Total" },
+      badgeSuffix: { type: String, default: "Certified Courses" },
+      subtitle: { type: String, default: "Industry-recognized curricula with 100% placement support" },
+      ctaText: { type: String, default: "View Full Catalog" },
+      bgColor: { type: String, default: "linear-gradient(90deg, #002b6b 0%, #004ea8 55%, #0284c7 100%)" },
+      textColor: { type: String, default: "#ffffff" },
+    },
     // Hero Section Configuration
     heroSection: {
       pillText: { type: String, default: "Your Career • Our Commitment" },

@@ -325,24 +325,6 @@ const LiveProject = () => {
 
     const isStaff = false;
 
-    useEffect(() => {
-        const syncAuth = () => {
-            try {
-                const u = JSON.parse(localStorage.getItem('aayush_user') || 'null');
-                setCurrentUser(u);
-            } catch {
-                setCurrentUser(null);
-            }
-            setIsStaffQuickUnlocked(sessionStorage.getItem('aayush_staff_quick_unlocked') === 'true');
-        };
-        window.addEventListener('authChange', syncAuth);
-        window.addEventListener('storage', syncAuth);
-        return () => {
-            window.removeEventListener('authChange', syncAuth);
-            window.removeEventListener('storage', syncAuth);
-        };
-    }, []);
-
     // Safe dynamic icon resolver for live projects
     const renderProjectIcon = (project, customClass = "w-5 h-5") => {
         if (!project) return <Code className={customClass} />;

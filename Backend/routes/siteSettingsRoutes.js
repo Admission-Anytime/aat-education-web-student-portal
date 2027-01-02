@@ -642,6 +642,7 @@ router.put("/", async (req, res) => {
       impactNumbers,
       contact,
       modalWhatsAppEnquiry,
+      megaMenuHeader,
     } = req.body;
 
     let settings = await SiteSettings.findOne();
@@ -682,6 +683,12 @@ router.put("/", async (req, res) => {
           ...modalWhatsAppEnquiry,
         };
       }
+      if (megaMenuHeader) {
+        settings.megaMenuHeader = {
+          ...(settings.megaMenuHeader?.toObject?.() || settings.megaMenuHeader || {}),
+          ...megaMenuHeader,
+        };
+      }
       await settings.save();
     } else {
       settings = await SiteSettings.create({
@@ -696,6 +703,7 @@ router.put("/", async (req, res) => {
         ...(impactNumbers && { impactNumbers }),
         ...(contact && { contact }),
         ...(modalWhatsAppEnquiry && { modalWhatsAppEnquiry }),
+        ...(megaMenuHeader && { megaMenuHeader }),
       });
     }
 

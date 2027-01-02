@@ -60,8 +60,6 @@ export const QRCodeWidget = ({ qrSrc, waNumber = "919311050670" }) => {
 };
 
 export const CourseDetailsPoster = ({ course, isModal = false, onClose, onSelectCourse }) => {
-    if (!course) return null;
-
     const [otherCourses, setOtherCourses] = useState(() => {
         try {
             return getAllDefaultCoursesFlat();
@@ -83,6 +81,7 @@ export const CourseDetailsPoster = ({ course, isModal = false, onClose, onSelect
     };
 
     useEffect(() => {
+        if (!course) return;
         let isMounted = true;
         const fetchCourses = async () => {
             try {
@@ -120,6 +119,8 @@ export const CourseDetailsPoster = ({ course, isModal = false, onClose, onSelect
         fetchEnquirySettings();
         return () => { isMounted = false; };
     }, []);
+
+    if (!course) return null;
 
     const displayOtherCourses = otherCourses.filter(c => {
         const activeId = course.id || course._id;
@@ -921,14 +922,14 @@ export const CourseDetailsPoster = ({ course, isModal = false, onClose, onSelect
 };
 
 export default function CourseDetailsModal({ isOpen, course, onClose, onSelectCourse }) {
-    if (!isOpen || !course) return null;
-
     const [activeCourse, setActiveCourse] = useState(course);
     const modalScrollRef = useRef(null);
 
     useEffect(() => {
         setActiveCourse(course);
     }, [course]);
+
+    if (!isOpen || !course) return null;
 
     const handleSelectOtherCourse = (newCourse) => {
         setActiveCourse(newCourse);

@@ -523,6 +523,8 @@ const normalizeCategory = (cat) => {
 
 const Courses = () => {
     const location = useLocation();
+    const { courseSlug } = useParams();
+    const lastOpenedCourseKey = useRef(null);
     const [activeCategory, setActiveCategory] = useState(() => normalizeCategory(location.state?.category));
     const [selectedCourse, setSelectedCourse] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -532,7 +534,7 @@ const Courses = () => {
     // Dynamic Database State (Initialized with default high-quality data + saved customizations)
     const [dbCategories, setDbCategories] = useState(courseCategories);
     const [isBackendDown, setIsBackendDown] = useState(false);
-    const [dbCategoryCourses, setDbCategoryCourses] = useState({});
+    const [dbCategoryCourses, setDbCategoryCourses] = useState(() => categoryCourses);
     const [isDbLoaded, setIsDbLoaded] = useState(false);
 
     // Staff mode disabled
@@ -804,7 +806,7 @@ const Courses = () => {
                 // If DB courses returned, group them by categoryId
                 if (!coursesRes || !coursesRes.data || coursesRes.data.length === 0) {
                     setIsBackendDown(true);
-                    setDbCategoryCourses({});
+                    setIsDbLoaded(true);
                     return;
                 }
                 setIsBackendDown(false);
@@ -925,6 +927,30 @@ const Courses = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }, [location.state]);
+
+    // Auto-open matching course when navigated via /course/:courseSlug or mega-menu courseId
+    useEffect(() => {
+        const targetCourseId = location.state?.courseId;
+        const routeKey = `${courseSlug || ''}|${targetCourseId || ''}`;
+        if (!courseSlug && !targetCourseId) {
+            lastOpenedCourseKey.current = null;
+            return;
+        }
+        const flatCourses = Object.values(dbCategoryCourses).flat();
+        if (flatCourses.length === 0 || lastOpenedCourseKey.current === routeKey) return;
+
+        const toSlug = (txt) => String(txt || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const match = flatCourses.find(c =>
+            (targetCourseId && (String(c._id) === String(targetCourseId) || String(c.id) === String(targetCourseId))) ||
+            (courseSlug && toSlug(c.name || c.title) === toSlug(courseSlug))
+        );
+        if (match) {
+            lastOpenedCourseKey.current = routeKey;
+            if (match.categoryId) setActiveCategory(normalizeCategory(match.categoryId));
+            setSelectedCourse(match);
+            setIsModalOpen(true);
+        }
+    }, [courseSlug, location.state?.courseId, dbCategoryCourses]);
 
     const openModal = (course) => {
         setSelectedCourse(course);
@@ -1146,7 +1172,7 @@ const Courses = () => {
                         {isStaff && (
                             <button
                                 type="button"
-                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); openEditModal(activeCourse); }}
+                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); openEditModal(course); }}
                                 className="pointer-events-auto px-2 py-1 bg-purple-900/90 hover:bg-purple-950 text-purple-100 text-[10px] font-bold rounded-full flex items-center gap-1 shadow-md border border-purple-400/40 backdrop-blur-md cursor-pointer transition-transform hover:scale-105"
                                 title="Edit Course (Staff)"
                             >
@@ -1241,7 +1267,7 @@ const Courses = () => {
                                         <span>Edit</span>
                                     </button>
                                     <button
-                                        onClick={(e) => { e.stopPropagation(); handleDeleteCourse(activeCourse.id || activeCourse._id, activeCourse.name || activeCourse.title); }}
+                                        onClick={(e) => { e.stopPropagation(); handleDeleteCourse(course.id || course._id, course.name || course.title); }}
                                         aria-label={`Delete ${course.name}`}
                                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold border border-rose-300 shadow-2xs hover:shadow-xs transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95"
                                         title="Delete Course (Staff)"
@@ -1299,8 +1325,6 @@ const Courses = () => {
 
     // Full Course Showcase Poster (Matches exact layout of reference image)
     const CourseDetailsPoster = ({ course, isModal = false, onClose, onSelectCourse }) => {
-        if (!course) return null;
-
         const [currentCourse, setCurrentCourse] = useState(course);
         const [otherCourses, setOtherCourses] = useState([]);
         const [loadingOtherCourses, setLoadingOtherCourses] = useState(false);
@@ -1380,6 +1404,8 @@ const Courses = () => {
                 clearInterval(pollInterval);
             };
         }, []);
+
+        if (!course) return null;
 
         const activeCourse = currentCourse || course;
 
@@ -2437,21 +2463,32 @@ const CourseModal = () => {
                 </div>
 
                 {/* ── 3. 22 COURSES CARDS GRID (WITH COMPLETE DETAILS) ── */}
-                {isBackendDown || (!isDbLoaded && displayedCourses.length === 0) ? (
+                {!isDbLoaded && displayedCourses.length === 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 w-full">
+                        {[1, 2, 3, 4, 5, 6].map((n) => (
+                            <div key={n} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs animate-pulse space-y-3">
+                                <div className="h-36 bg-slate-100 rounded-xl" />
+                                <div className="h-4 bg-slate-200 rounded w-3/4" />
+                                <div className="h-3 bg-slate-100 rounded w-full" />
+                                <div className="h-3 bg-slate-100 rounded w-5/6" />
+                            </div>
+                        ))}
+                    </div>
+                ) : isBackendDown && displayedCourses.length === 0 ? (
                     <div className="text-center py-12 bg-white rounded-2xl border border-amber-200 p-8 max-w-lg mx-auto shadow-xs">
                         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-50 text-amber-600 mb-3 border border-amber-200">
                             <AlertCircle className="w-6 h-6 animate-pulse" />
                         </div>
-                        <h3 className="text-base font-bold text-slate-800 mb-1">Courses Database Disconnected</h3>
+                        <h3 className="text-base font-bold text-slate-800 mb-1">Syncing Courses Catalog</h3>
                         <p className="text-xs text-slate-500 mb-4">
-                            Live course catalog is strictly served from MongoDB. The backend server is currently offline. All courses will load dynamically within 3 seconds of server start.
+                            Unable to reach the server right now. Auto-retrying every 3 seconds...
                         </p>
                         <button
                             onClick={() => window.location.reload()}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                         >
-                            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                            <span>Reload Courses</span>
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>Retry</span>
                         </button>
                     </div>
                 ) : displayedCourses.length === 0 ? (
